@@ -215,7 +215,7 @@ if "custom_keywords" not in st.session_state:
 all_keywords = KEYWORDS + st.session_state.custom_keywords
 
 st.title("🎲 림버스 컴퍼니 인격 랜덤 추첨기")
-st.caption("수감자와 키워드를 선택해 중복 수감자 없이 무작위 덱을 만들어 보세요. 인격 하나에 키워드 2개까지 연결할 수 있습니다.")
+st.caption("수감자와 키워드를 선택해 중복 수감자 없이 무작위 덱을 만들어 보세요. 추첨 결과는 이상부터 그레고르까지의 기본 순서로 표시되며, 인격 하나에 키워드 2개까지 연결할 수 있습니다.")
 
 with st.sidebar:
     st.header("⚙️ 추첨 설정")
@@ -339,8 +339,20 @@ if st.button("✨ 랜덤 덱 생성", type="primary", use_container_width=True):
             f"추첨 인원을 줄이거나 인격을 더 추가해 주세요."
         )
     else:
-        # random.sample()로 서로 다른 수감자를 뽑고, random.choice()로 각 수감자의 인격을 고릅니다.
+        # random.sample()로 서로 다른 수감자를 무작위로 뽑습니다.
         selected_sinners = random.sample(candidates, k=sinner_count)
+
+        # 추첨된 수감자는 무작위 순서가 아니라 기본 수감자 순서(이상~그레고르)로 정렬합니다.
+        # identity_data의 등록 순서가 곧 화면 표시 순서가 됩니다.
+        sinner_order = {
+            sinner_data["sinner"]: index
+            for index, sinner_data in enumerate(st.session_state.identity_data)
+        }
+        selected_sinners.sort(
+            key=lambda sinner: sinner_order.get(sinner["sinner"], len(sinner_order))
+        )
+
+        # 정렬된 순서대로 각 수감자의 인격을 하나씩 무작위 선택합니다.
         new_deck = []
         for sinner in selected_sinners:
             identity = random.choice(sinner["identities"])
@@ -413,4 +425,3 @@ st.caption(
     "앱을 새로 시작하면 초기화될 수 있습니다. "
     "초기 인격 데이터는 편집 가능한 참고용 초안이므로 실제 게임 내 분류를 확인해 주세요."
 )
-
